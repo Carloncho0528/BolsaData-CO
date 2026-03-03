@@ -1,0 +1,39 @@
+import yfinance as yf
+import datetime
+import pandas as pd
+import os
+
+# Símbolo de la empresa que deseas obtener datos
+symbols = ["CONCONCRET.CL", "CEMARGOS.CL", "ECOPETROL.CL", "PFDAVVNDA.CL", "CELSIA.CL", "GRUPOAVAL.CL"]
+
+# Carpeta donde se guardarán los archivos
+output_folder = "archivos_excel"
+
+# Crear la carpeta si no existe
+if not os.path.exists(output_folder):
+    os.makedirs(output_folder)
+
+# Iterar sobre cada símbolo
+for symbol in symbols:
+    # Obtener los datos históricos para el símbolo actual
+    data = yf.download(symbol, start="1900-01-01", end=datetime.datetime.now())
+    
+    # Guardar los datos en un archivo de Excel
+    excel_filename = f"{symbol}.xlsx"
+    excel_filepath = os.path.join(output_folder, excel_filename)
+    data.to_excel(excel_filepath)
+    
+    # Renombrar el archivo después de guardarlo
+    new_excel_filename = f"{symbol}_datos.xlsx"
+    new_excel_filepath = os.path.join(output_folder, new_excel_filename)
+    
+    # Si el archivo con el nuevo nombre ya existe, renombrar directamente sin crear uno nuevo
+    if os.path.exists(new_excel_filepath):
+        os.remove(new_excel_filepath)
+    os.rename(excel_filepath, new_excel_filepath)
+    
+    # Imprimir un mensaje indicando que los datos han sido guardados y renombrados
+    print(f"Datos guardados y renombrados en {new_excel_filepath}")
+
+# Esto imprimirá el mensaje solo una vez, después de salir del bucle
+print("Todos los datos han sido guardados y renombrados exitosamente.")
